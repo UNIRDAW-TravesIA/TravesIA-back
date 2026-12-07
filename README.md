@@ -7,6 +7,7 @@ Proyecto intermodular del ciclo DAW. Todo el código debe ser comprendido y defe
 ## Stack
 
 - Node.js 24 y Express 5 (módulos ES).
+- PostgreSQL (Neon) con `pg`, y `zod` para validar la entrada.
 - nodemon para el entorno de desarrollo.
 - Despliegue en Render, con deploy automático al hacer merge en `main`.
 
@@ -22,7 +23,7 @@ git clone https://github.com/UNIRDAW-TravesIA/TravesIA-back.git
 cd TravesIA-back
 git checkout dev
 npm install
-cp .env.example .env
+# crea un archivo .env con las variables de la sección "Variables de entorno"
 npm run dev
 ```
 
@@ -43,17 +44,20 @@ Ejecuta `npm install` cada vez que cambies de rama o hagas `git pull`, por si al
 index.js                      Arranque: lee PORT y escucha peticiones
 app.js                        Configura Express y monta las rutas
 routes/health.routes.js       Endpoint de comprobación de estado
+routes/chats.routes.js        Creación y listado de chats
+db.js                         Pool de conexiones a PostgreSQL
 ```
 
 Cada grupo de endpoints vive en su propio archivo dentro de `routes/` y se monta en `app.js`.
 
 ## Variables de entorno
 
-Se definen en `.env`, que no se sube al repositorio. `.env.example` lista los nombres sin valores reales.
+Se definen en `.env`, que no se sube al repositorio. Pídele los valores al responsable del backend.
 
 | Variable | Descripción |
 |---|---|
 | `PORT` | Puerto en el que escucha el servidor. Render lo asigna automáticamente. |
+| `DATABASE_URL` | Cadena de conexión a PostgreSQL (Neon), con `sslmode=require`. |
 
 ## API
 
@@ -62,6 +66,10 @@ Todas las respuestas son JSON.
 | Método | Ruta | Respuesta |
 |---|---|---|
 | `GET` | `/api/health` | `{ "status": "ok" }` |
+| `GET` | `/api/chats` | Lista de chats del usuario, del más reciente al más antiguo. |
+| `POST` | `/api/chats` | `201` con el chat creado. `400` con `{ "error", "detalles" }` si los datos no son válidos. |
+
+Cuerpo de `POST /api/chats`: `destino` (texto), `fecha_inicio` (fecha), `num_dias` (entero positivo), `presupuesto` (`bajo`, `medio`, `alto`), `ritmo` (`relajado`, `moderado`, `intenso`) y `titulo` (opcional). Mientras no haya autenticación, los chats se asocian a un usuario de prueba fijo.
 
 Cuando se añadan endpoints, se documentan aquí para que el cliente pueda consumirlos.
 
