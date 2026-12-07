@@ -7,7 +7,7 @@ Proyecto intermodular del ciclo DAW. Todo el código debe ser comprendido y defe
 ## Stack
 
 - Node.js 24 y Express 5 (módulos ES).
-- PostgreSQL (Neon) con `pg`.
+- PostgreSQL (Neon) con `pg`, y `zod` para validar la entrada.
 - nodemon para el entorno de desarrollo.
 - Despliegue en Render, con deploy automático al hacer merge en `main`.
 
@@ -44,6 +44,7 @@ Ejecuta `npm install` cada vez que cambies de rama o hagas `git pull`, por si al
 index.js                      Arranque: lee PORT y escucha peticiones
 app.js                        Configura Express y monta las rutas
 routes/health.routes.js       Endpoint de comprobación de estado
+routes/chats.routes.js        Creación y listado de chats
 db.js                         Pool de conexiones a PostgreSQL
 ```
 
@@ -65,6 +66,10 @@ Todas las respuestas son JSON.
 | Método | Ruta | Respuesta |
 |---|---|---|
 | `GET` | `/api/health` | `{ "status": "ok" }` |
+| `GET` | `/api/chats` | Lista de chats del usuario, del más reciente al más antiguo. |
+| `POST` | `/api/chats` | `201` con el chat creado. `400` con `{ "error", "detalles" }` si los datos no son válidos. |
+
+Cuerpo de `POST /api/chats`: `destino` (texto), `fecha_inicio` (fecha), `num_dias` (entero positivo), `presupuesto` (`bajo`, `medio`, `alto`), `ritmo` (`relajado`, `moderado`, `intenso`) y `titulo` (opcional). Mientras no haya autenticación, los chats se asocian a un usuario de prueba fijo.
 
 Cuando se añadan endpoints, se documentan aquí para que el cliente pueda consumirlos.
 
