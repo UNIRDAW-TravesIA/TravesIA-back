@@ -69,7 +69,7 @@ Todas las respuestas son JSON.
 | `GET` | `/api/chats` | Lista de chats del usuario, del más reciente al más antiguo. |
 | `POST` | `/api/chats` | `201` con el chat creado. `400` con `{ "error", "detalles" }` si los datos no son válidos. |
 
-Cuerpo de `POST /api/chats`: `destino` (texto), `fecha_inicio` (fecha), `num_dias` (entero positivo), `presupuesto` (`bajo`, `medio`, `alto`), `ritmo` (`relajado`, `moderado`, `intenso`) y `titulo` (opcional). Mientras no haya autenticación, los chats se asocian a un usuario de prueba fijo.
+Cuerpo de `POST /api/chats`: `destino` (texto), `fecha_inicio` (`AAAA-MM-DD`), `num_dias` (entero de 1 a 14), `presupuesto` (`bajo`, `medio`, `alto`), `ritmo` (`tranquilo`, `normal`, `intenso`) y `titulo` (opcional). Mientras no haya autenticación, los chats se asocian a un usuario de prueba fijo.
 
 Cuando se añadan endpoints, se documentan aquí para que el cliente pueda consumirlos.
 

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db.js';
+import { BUDGET_LEVELS, MAX_TRIP_DAYS, TRIP_PACES } from '../constants/trip.js';
 
 export const chatsRouter = Router();
 
@@ -13,16 +14,17 @@ const createChatSchema = z.object({
     .string({ error: 'El destino es obligatorio' })
     .trim()
     .min(2, 'El destino debe tener al menos 2 caracteres'),
-  fecha_inicio: z.coerce.date({ error: 'La fecha de inicio no es válida' }),
+  fecha_inicio: z.iso.date({ error: 'La fecha de inicio debe tener el formato AAAA-MM-DD' }),
   num_dias: z.coerce
     .number({ error: 'El número de días no es válido' })
     .int('El número de días debe ser entero')
-    .positive('Debe ser al menos 1 día'),
-  presupuesto: z.enum(['bajo', 'medio', 'alto'], {
-    error: 'El presupuesto debe ser: bajo, medio o alto',
+    .positive('Debe ser al menos 1 día')
+    .max(MAX_TRIP_DAYS, `El viaje no puede superar los ${MAX_TRIP_DAYS} días`),
+  presupuesto: z.enum(BUDGET_LEVELS, {
+    error: `El presupuesto debe ser: ${BUDGET_LEVELS.join(', ')}`,
   }),
-  ritmo: z.enum(['relajado', 'moderado', 'intenso'], {
-    error: 'El ritmo debe ser: relajado, moderado o intenso',
+  ritmo: z.enum(TRIP_PACES, {
+    error: `El ritmo debe ser: ${TRIP_PACES.join(', ')}`,
   }),
 });
 
