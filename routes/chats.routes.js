@@ -1,12 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { pool } from '../db.js';
 import { BUDGET_LEVELS, MAX_TRIP_DAYS, TRIP_PACES } from '../constants/trip.js';
+import { validateBody } from '../middleware/validate.js';
+import { createChat, listUserChats } from '../services/chats.service.js';
 
 export const chatsRouter = Router();
-
-// Provisional: hasta tener autenticación (Google OAuth) todos los chats son de este usuario.
-const TEST_USER_ID = '11111111-1111-1111-1111-111111111111';
 
 const createChatSchema = z.object({
   titulo: z.string().trim().min(1).optional(),
@@ -28,41 +26,10 @@ const createChatSchema = z.object({
   }),
 });
 
-chatsRouter.post('/', async (req, res) => {
-  const parsed = createChatSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    return res.status(400).json({
-      error: 'Datos inválidos',
-      detalles: z.flattenError(parsed.error).fieldErrors,
-    });
-  }
-
-  const { titulo, destino, fecha_inicio, num_dias, presupuesto, ritmo } = parsed.data;
-
-  try {
-    const { rows } = await pool.query(
-      `INSERT INTO chats (usuario_id, titulo, destino, fecha_inicio, num_dias, presupuesto, ritmo)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
-      [TEST_USER_ID, titulo ?? `Viaje a ${destino}`, destino, fecha_inicio, num_dias, presupuesto, ritmo],
-    );
-    res.status(201).json(rows[0]);
-  } catch (error) {
-    console.error('Error al crear el chat:', error);
-    res.status(500).json({ error: 'Error interno al crear el chat' });
-  }
+chatsRouter.get('/', async (req, res) => {
+  res.json(await listUserChats(req.userId));
 });
 
-chatsRouter.get('/', async (_req, res) => {
-  try {
-    const { rows } = await pool.query(
-      'SELECT * FROM chats WHERE usuario_id = $1 ORDER BY actualizado_en DESC',
-      [TEST_USER_ID],
-    );
-    res.json(rows);
-  } catch (error) {
-    console.error('Error al listar los chats:', error);
-    res.status(500).json({ error: 'Error interno al listar los chats' });
-  }
+chatsRouter.post('/', validateBody(createChatSchema), async (req, res) => {
+  res.status(201).json(await createChat(req.userId, req.body));
 });
