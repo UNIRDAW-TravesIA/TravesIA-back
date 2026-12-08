@@ -45,7 +45,7 @@ index.js                    Arranque: lee PORT y escucha peticiones
 app.js                      Configura Express, monta las rutas y el manejo de errores
 db.js                       Pool de conexiones a PostgreSQL
 routes/                     Un archivo por grupo de endpoints
-middleware/                 Usuario actual, validación, carga del chat y errores
+middleware/                 CORS, usuario actual, validación, carga del chat y errores
 services/                   Consultas a la base de datos y lógica de cada recurso
 services/llm/               Acceso al modelo de lenguaje (un archivo por proveedor)
 schemas/                    Esquema de la respuesta que debe devolver la IA
@@ -63,6 +63,7 @@ Se definen en `.env`, que no se sube al repositorio. Pídele los valores al resp
 |---|---|
 | `PORT` | Puerto en el que escucha el servidor. Render lo asigna automáticamente. |
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL (Neon), con `sslmode=verify-full`. |
+| `CLIENT_ORIGIN` | Orígenes del cliente que pueden llamar a la API, separados por comas. Ej.: `http://localhost:4200,https://<dominio-de-vercel>`. |
 | `LLM_PROVIDER` | Proveedor del modelo de lenguaje. Opcional; por defecto `mock`, que devuelve la respuesta de `data/mock-trip-reply.json`. |
 
 ## API
