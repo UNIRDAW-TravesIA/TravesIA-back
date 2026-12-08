@@ -8,6 +8,7 @@ Proyecto intermodular del ciclo DAW. Todo el código debe ser comprendido y defe
 
 - Node.js 24 y Express 5 (módulos ES).
 - PostgreSQL (Neon) con `pg`, y `zod` para validar la entrada.
+- Login con Google: `google-auth-library` verifica el token de Google y `jsonwebtoken` firma la sesión.
 - nodemon para el entorno de desarrollo.
 - Despliegue en Render, con deploy automático al hacer merge en `main`.
 
@@ -45,7 +46,7 @@ index.js                    Arranque: lee PORT y escucha peticiones
 app.js                      Configura Express, monta las rutas y el manejo de errores
 db.js                       Pool de conexiones a PostgreSQL
 routes/                     Un archivo por grupo de endpoints
-middleware/                 CORS, usuario actual, validación, carga del chat y errores
+middleware/                 CORS, usuario de la sesión, validación, carga del chat y errores
 services/                   Consultas a la base de datos y lógica de cada recurso
 services/llm/               Acceso al modelo de lenguaje (un archivo por proveedor)
 schemas/                    Esquema de la respuesta que debe devolver la IA
@@ -64,15 +65,20 @@ Se definen en `.env`, que no se sube al repositorio. Pídele los valores al resp
 | `PORT` | Puerto en el que escucha el servidor. Render lo asigna automáticamente. |
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL (Neon), con `sslmode=verify-full`. |
 | `CLIENT_ORIGIN` | Orígenes del cliente que pueden llamar a la API, separados por comas. Ej.: `http://localhost:4200,https://<dominio-de-vercel>`. |
+| `GOOGLE_CLIENT_ID` | Client ID de OAuth de Google Cloud. Es el mismo que usa el front para mostrar el botón. |
+| `JWT_SECRET` | Clave larga y aleatoria para firmar los tokens de sesión. |
+| `JWT_EXPIRES_IN` | Duración de la sesión. Opcional; por defecto `7d`. |
 | `LLM_PROVIDER` | Proveedor del modelo de lenguaje. Opcional; por defecto `mock`, que devuelve la respuesta de `data/mock-trip-reply.json`. |
 
 ## API
 
-Todas las respuestas son JSON. Los errores devuelven el código HTTP correspondiente y `{ "error": "mensaje" }`; los de validación añaden `detalles` por campo. Mientras no haya login, todas las peticiones actúan como un usuario de prueba fijo.
+Todas las respuestas son JSON. Los errores devuelven el código HTTP correspondiente y `{ "error": "mensaje" }`; los de validación añaden `detalles` por campo. Las rutas de `/api/chats` necesitan la cabecera `Authorization: Bearer <token>`, con el token que devuelve el login; sin él responden `401`.
 
 | Método | Ruta | Respuesta |
 |---|---|---|
 | `GET` | `/api/health` | `{ "status": "ok" }` |
+| `POST` | `/api/auth/google` | Recibe `{ credential }` (el token del botón de Google). Crea o actualiza el usuario y devuelve `{ token, usuario }`. `401` si el token de Google no es válido. |
+| `GET` | `/api/auth/me` | Usuario de la sesión actual. Necesita `Authorization`. |
 | `GET` | `/api/chats` | Chats del usuario, del más reciente al más antiguo. |
 | `POST` | `/api/chats` | `201` con el chat creado. |
 | `GET` | `/api/chats/:chatId/mensajes` | Mensajes del chat en orden cronológico. |
