@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { BUDGET_LEVELS, MAX_TRIP_DAYS, TRIP_PACES } from '../constants/trip.js';
+import { loadChat } from '../middleware/load-chat.js';
 import { validateBody } from '../middleware/validate.js';
 import { createChat, listUserChats } from '../services/chats.service.js';
+import { itineraryRouter } from './itinerary.routes.js';
+import { messagesRouter } from './messages.routes.js';
 
 export const chatsRouter = Router();
 
@@ -33,3 +36,6 @@ chatsRouter.get('/', async (req, res) => {
 chatsRouter.post('/', validateBody(createChatSchema), async (req, res) => {
   res.status(201).json(await createChat(req.userId, req.body));
 });
+
+chatsRouter.use('/:chatId/mensajes', loadChat, messagesRouter);
+chatsRouter.use('/:chatId/itinerario', loadChat, itineraryRouter);

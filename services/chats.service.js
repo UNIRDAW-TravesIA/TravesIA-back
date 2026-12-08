@@ -1,5 +1,13 @@
 import { pool } from '../db.js';
 
+export async function findUserChat(chatId, userId) {
+  const { rows } = await pool.query(
+    'SELECT * FROM chats WHERE id = $1 AND usuario_id = $2',
+    [chatId, userId],
+  );
+  return rows[0] ?? null;
+}
+
 export async function listUserChats(userId) {
   const { rows } = await pool.query(
     'SELECT * FROM chats WHERE usuario_id = $1 ORDER BY actualizado_en DESC',
