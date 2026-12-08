@@ -1,7 +1,13 @@
-// Temporal hasta tener el login con Google.
-const TEST_USER_ID = '11111111-1111-1111-1111-111111111111';
+import { verifySessionToken } from '../services/auth.service.js';
+import { HttpError } from '../utils/http-error.js';
 
 export function currentUser(req, _res, next) {
-  req.userId = TEST_USER_ID;
+  const [type, token] = (req.headers.authorization ?? '').split(' ');
+
+  if (type !== 'Bearer' || !token) {
+    throw new HttpError(401, 'Tienes que iniciar sesión');
+  }
+
+  req.userId = verifySessionToken(token).sub;
   next();
 }
