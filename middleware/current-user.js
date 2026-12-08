@@ -1,4 +1,4 @@
-// Provisional hasta integrar el login con Google: todas las peticiones actúan como el usuario de prueba.
+// Temporal hasta tener el login con Google.
 const TEST_USER_ID = '11111111-1111-1111-1111-111111111111';
 
 export function currentUser(req, _res, next) {
