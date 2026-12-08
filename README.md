@@ -41,11 +41,16 @@ Ejecuta `npm install` cada vez que cambies de rama o hagas `git pull`, por si al
 ## Estructura
 
 ```
-index.js                      Arranque: lee PORT y escucha peticiones
-app.js                        Configura Express y monta las rutas
-routes/health.routes.js       Endpoint de comprobación de estado
-routes/chats.routes.js        Creación y listado de chats
-db.js                         Pool de conexiones a PostgreSQL
+index.js                    Arranque: lee PORT y escucha peticiones
+app.js                      Configura Express, monta las rutas y el manejo de errores
+db.js                       Pool de conexiones a PostgreSQL
+routes/                     Un archivo por grupo de endpoints
+middleware/                 Usuario actual, validación, carga del chat y errores
+services/                   Consultas a la base de datos y lógica de cada recurso
+services/llm/               Acceso al modelo de lenguaje (un archivo por proveedor)
+schemas/                    Esquema de la respuesta que debe devolver la IA
+constants/                  Valores compartidos (presupuestos, ritmos, límites)
+data/mock-trip-reply.json   Respuesta de ejemplo del proveedor simulado
 ```
 
 Cada grupo de endpoints vive en su propio archivo dentro de `routes/` y se monta en `app.js`.
@@ -57,21 +62,40 @@ Se definen en `.env`, que no se sube al repositorio. Pídele los valores al resp
 | Variable | Descripción |
 |---|---|
 | `PORT` | Puerto en el que escucha el servidor. Render lo asigna automáticamente. |
-| `DATABASE_URL` | Cadena de conexión a PostgreSQL (Neon), con `sslmode=require`. |
+| `DATABASE_URL` | Cadena de conexión a PostgreSQL (Neon), con `sslmode=verify-full`. |
+| `LLM_PROVIDER` | Proveedor del modelo de lenguaje. Opcional; por defecto `mock`, que devuelve la respuesta de `data/mock-trip-reply.json`. |
 
 ## API
 
-Todas las respuestas son JSON.
+Todas las respuestas son JSON. Los errores devuelven el código HTTP correspondiente y `{ "error": "mensaje" }`; los de validación añaden `detalles` por campo. Mientras no haya login, todas las peticiones actúan como un usuario de prueba fijo.
 
 | Método | Ruta | Respuesta |
 |---|---|---|
 | `GET` | `/api/health` | `{ "status": "ok" }` |
-| `GET` | `/api/chats` | Lista de chats del usuario, del más reciente al más antiguo. |
-| `POST` | `/api/chats` | `201` con el chat creado. `400` con `{ "error", "detalles" }` si los datos no son válidos. |
+| `GET` | `/api/chats` | Chats del usuario, del más reciente al más antiguo. |
+| `POST` | `/api/chats` | `201` con el chat creado. |
+| `GET` | `/api/chats/:chatId/mensajes` | Mensajes del chat en orden cronológico. |
+| `POST` | `/api/chats/:chatId/mensajes` | `201` con `{ mensajes, itinerario }`: el mensaje del usuario, la respuesta de la IA y la nueva versión del itinerario (o `null`). `502` si la IA devuelve una respuesta no válida. |
+| `GET` | `/api/chats/:chatId/itinerario` | Última versión del itinerario. `404` si todavía no hay ninguno. |
 
-Cuerpo de `POST /api/chats`: `destino` (texto), `fecha_inicio` (fecha), `num_dias` (entero positivo), `presupuesto` (`bajo`, `medio`, `alto`), `ritmo` (`relajado`, `moderado`, `intenso`) y `titulo` (opcional). Mientras no haya autenticación, los chats se asocian a un usuario de prueba fijo.
+Las rutas con `:chatId` devuelven `400` si el identificador no es válido y `404` si el chat no existe o es de otro usuario.
 
-Cuando se añadan endpoints, se documentan aquí para que el cliente pueda consumirlos.
+**Cuerpo de `POST /api/chats`:** `destino` (texto), `fecha_inicio` (`AAAA-MM-DD`), `num_dias` (entero de 1 a 14), `presupuesto` (`bajo`, `medio`, `alto`), `ritmo` (`tranquilo`, `normal`, `intenso`) y `titulo` (opcional).
+
+**Cuerpo de `POST /api/chats/:chatId/mensajes`:** `contenido` (texto de 1 a 2000 caracteres).
+
+**Formato del itinerario** (campo `datos`):
+
+```json
+{
+  "destino": "Lisboa",
+  "dias": [
+    { "dia": 1, "actividades": [{ "hora": "09:30", "titulo": "Castillo de San Jorge", "descripcion": "Vistas sobre la ciudad" }] }
+  ]
+}
+```
+
+`descripcion` es opcional.
 
 ## Flujo de trabajo con Git
 
