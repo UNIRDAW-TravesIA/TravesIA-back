@@ -1,0 +1,32 @@
+{
+  "mensaje": "Aquí tienes un plan de 3 días por Lisboa: barrios históricos, Belém y miradores. Dime si quieres cambiar algún día.",
+  "itinerario": {
+    "destino": "Lisboa",
+    "dias": [
+      {
+        "dia": 1,
+        "actividades": [
+          { "hora": "09:30", "titulo": "Castillo de San Jorge", "descripcion": "Vistas sobre la ciudad" },
+          { "hora": "13:00", "titulo": "Comida en Alfama", "descripcion": "Sardinas en una tasca del barrio" },
+          { "hora": "16:00", "titulo": "Paseo por la Baixa", "descripcion": "Rua Augusta hasta la Praça do Comércio" }
+        ]
+      },
+      {
+        "dia": 2,
+        "actividades": [
+          { "hora": "10:00", "titulo": "Monasterio de los Jerónimos", "descripcion": "Claustro e iglesia" },
+          { "hora": "12:30", "titulo": "Pasteles de Belém", "descripcion": "Parada en la pastelería original" },
+          { "hora": "15:00", "titulo": "Torre de Belém", "descripcion": "Paseo junto al río" }
+        ]
+      },
+      {
+        "dia": 3,
+        "actividades": [
+          { "hora": "10:00", "titulo": "Tranvía 28", "descripcion": "Recorrido por los barrios altos" },
+          { "hora": "12:00", "titulo": "Mirador de Santa Luzia", "descripcion": "Vistas sobre Alfama" },
+          { "hora": "17:00", "titulo": "LX Factory", "descripcion": "Tiendas y terrazas en una antigua fábrica" }
+        ]
+      }
+    ]
+  }
+}

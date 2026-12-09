@@ -9,7 +9,8 @@ node_modules/
 # Archivos generados por macOS
 .DS_Store
 
-# Contexto local de herramientas de IA
+# Archivos locales de trabajo
+notas/
 AGENTS.md
 CLAUDE.md
 .claude/
