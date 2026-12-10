@@ -16,6 +16,39 @@ const googleLoginSchema = z.object({
   credential: z.string({ error: 'Falta el token de Google' }).min(1, 'Falta el token de Google'),
 });
 
+/**
+ * @swagger
+ * /auth/google:
+ *   post:
+ *     summary: Login with Google
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               credential:
+ *                 type: string
+ *                 description: Google token
+ *     responses:
+ *       200:
+ *         description: Successful login
+ *       401:
+ *         description: Unauthorized
+ */
+/**
+ * @swagger
+ * /auth/me:
+ *   get:
+ *     summary: Get current user
+ *     responses:
+ *       200:
+ *         description: Successful response with user data
+ *       401:
+ *         description: Unauthorized
+ */
+
 authRouter.post('/google', validateBody(googleLoginSchema), async (req, res) => {
   const googleUser = await verifyGoogleCredential(req.body.credential);
   const user = await saveGoogleUser(googleUser);
