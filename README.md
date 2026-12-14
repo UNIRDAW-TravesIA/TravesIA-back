@@ -8,6 +8,7 @@ Proyecto intermodular del ciclo DAW. Todo el código debe ser comprendido y defe
 
 - Node.js 24 y Express 5 (módulos ES).
 - PostgreSQL (Neon) con `pg`, y `zod` para validar la entrada.
+- Documentación de la API con `swagger-jsdoc` y `swagger-ui-express`.
 - Login con Google: `google-auth-library` verifica el token de Google y `jsonwebtoken` firma la sesión.
 - nodemon para el entorno de desarrollo.
 - Despliegue en Render, con deploy automático al hacer merge en `main`.
@@ -78,6 +79,7 @@ Todas las respuestas son JSON. Los errores devuelven el código HTTP correspondi
 |---|---|---|
 | `GET` | `/api/health` | `{ "status": "ok" }` |
 | `POST` | `/api/auth/google` | Recibe `{ credential }` (el token del botón de Google). Crea o actualiza el usuario y devuelve `{ token, usuario }`. `401` si el token de Google no es válido. |
+| `GET` | `/api-docs` | Documentación interactiva (Swagger). El botón Authorize acepta el JWT del login. |
 | `GET` | `/api/auth/me` | Usuario de la sesión actual. Necesita `Authorization`. |
 | `GET` | `/api/chats` | Chats del usuario, del más reciente al más antiguo. |
 | `POST` | `/api/chats` | `201` con el chat creado. |

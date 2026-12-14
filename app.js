@@ -9,26 +9,29 @@ import swaggerJsDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 
 const swaggerOptions = {
-  swaggerDefinition: {
+  definition: {
     openapi: '3.0.0',
     info: {
       title: 'TravesIA API',
       version: '1.0.0',
-        description: 'API documentation for TravesIA',
-      servers: [
-        {
-          url: 'http://localhost:3000',
-        },
-      ]
+      description: 'API documentation for TravesIA',
     },
+    servers: [{ url: '/api' }],
+    components: {
+      securitySchemes: {
+        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      },
     },
-    basePath: '/',
+    security: [{ bearerAuth: [] }],
+  },
   apis: ['./routes/*.js'],
 };
 
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
 
 export const app = express();
+
+app.disable('x-powered-by');
 
 app.use(cors);
 app.use(express.json());

@@ -52,29 +52,6 @@ messagesRouter.get('/', async (req, res) => {
   res.json(await listMessages(req.chat.id));
 });
 
-/**
- * @swagger
- * /chats/{chatId}/mensajes:
- *   post:
- *     summary: Create a new message for a chat
- *     parameters:
- *       - in: path
- *         name: chatId
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               contenido:
- *                 type: string
- *             required:
- *               - contenido
- */
 messagesRouter.post('/', validateBody(createMessageSchema), async (req, res) => {
   res.status(201).json(await processUserMessage(req.chat, req.body.contenido));
 });
