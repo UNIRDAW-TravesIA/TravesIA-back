@@ -21,6 +21,7 @@ const googleLoginSchema = z.object({
  * /auth/google:
  *   post:
  *     summary: Login with Google
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
