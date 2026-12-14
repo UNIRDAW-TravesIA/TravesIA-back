@@ -7,6 +7,7 @@ export const healthRouter = Router();
  * /health:
  *   get:
  *     summary: Health check
+ *     security: []
  *     responses:
  *       200:
  *         description: Service is healthy
