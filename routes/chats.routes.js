@@ -29,13 +29,123 @@ const createChatSchema = z.object({
   }),
 });
 
+/**
+ * @swagger
+ * /chats:
+ *   get:
+ *     summary: List user chats
+ *     responses:
+ *       200:
+ *         description: Successful response with user chats
+ *   post:
+ *     summary: Create a new chat
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               titulo:
+ *                 type: string
+ *               destino:
+ *                 type: string
+ *               fecha_inicio:
+ *                 type: string
+ *                 format: date
+ *               num_dias:
+ *                 type: integer
+ *               presupuesto:
+ *                 type: string
+ *               ritmo:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Chat created successfully
+ */
+
 chatsRouter.get('/', async (req, res) => {
   res.json(await listUserChats(req.userId));
 });
 
+
+/**
+ * @swagger
+ * /chats:
+ *   post:
+ *     summary: Create a new chat
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateChat'
+ *     responses:
+ *       201:
+ *         description: Chat created successfully
+ */
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     CreateChat:
+ *       type: object
+ *       properties:
+ *         titulo:
+ *           type: string
+ *         destino:
+ *           type: string
+ *         fecha_inicio:
+ *           type: string
+ *           format: date
+ *         num_dias:
+ *           type: integer
+ *         presupuesto:
+ *           type: string
+ *         ritmo:
+ *           type: string
+ *       required:
+ *         - destino
+ *         - fecha_inicio
+ *         - num_dias
+ *         - presupuesto
+ *         - ritmo
+ */
 chatsRouter.post('/', validateBody(createChatSchema), async (req, res) => {
   res.status(201).json(await createChat(req.userId, req.body));
 });
 
+/**
+ * @swagger
+ * /chats/{chatId}:
+ *   get:
+ *     summary: Get chat by ID
+ *     parameters:
+ *       - in: path
+ *         name: chatId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response with chat data
+ */
 chatsRouter.use('/:chatId/mensajes', loadChat, messagesRouter);
+
+
+/**
+ * @swagger
+ * /chats/{chatId}/itinerario:
+ *   get:
+ *     summary: Get chat itinerary by chat ID
+ *     parameters:
+ *       - in: path
+ *         name: chatId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response with chat itinerary
+ */
 chatsRouter.use('/:chatId/itinerario', loadChat, itineraryRouter);
